@@ -1,0 +1,110 @@
+{
+  "name": "aeroplayer",
+  "version": "2.0.0",
+  "description": "Ultra-Lightweight Native MPV Desktop Media Player",
+  "author": "Hamza Zafar <hamza.zafar4022211@gmail.com>",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite build && electron .",
+    "dist": "vite build && electron-builder",
+    "dist:linux": "vite build && electron-builder --linux snap appimage",
+    "dist:win": "vite build && electron-builder --win nsis appx"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "vite": "^5.4.8"
+  },
+  "build": {
+    "appId": "com.aeroplayer.app",
+    "productName": "AeroPlayer",
+    "directories": {
+      "output": "release",
+      "buildResources": "electron"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "bin/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/win",
+        "to": "bin/win",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "bin/linux",
+        "to": "bin/linux",
+        "filter": ["**/*"]
+      }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "darkangle4022211-cpu",
+      "repo": "aeroplayer"
+    },
+    "win": {
+      "target": ["nsis", "appx"],
+      "icon": "electron/icon.png",
+      "artifactName": "${productName}-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "differentialPackage": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "appx": {
+      "applicationId": "AeroPlayer",
+      "identityName": "AeroPlayer",
+      "publisher": "CN=AeroPlayer",
+      "publisherDisplayName": "Hamza Zafar",
+      "showNameOnTiles": true
+    },
+    "linux": {
+      "target": ["snap", "AppImage"],
+      "icon": "electron/icon.png",
+      "category": "AudioVideo",
+      "artifactName": "${productName}-${version}-x86_64.${ext}"
+    },
+    "snap": {
+      "confinement": "strict",
+      "grade": "stable",
+      "base": "core24",
+      "compression": "lzo",
+      "plugs": [
+        "home",
+        "removable-media",
+        "network",
+        "desktop",
+        "desktop-legacy",
+        "wayland",
+        "x11",
+        "opengl",
+        "audio-playback"
+      ],
+      "stagePackages": [
+        "mpv",
+        "libmpv2",
+        "mesa-va-drivers",
+        "intel-media-va-driver",
+        "libva-drm2",
+        "libva-x11-2"
+      ]
+    },
+    "appImage": {
+      "license": "LICENSE"
+    }
+  }
+}

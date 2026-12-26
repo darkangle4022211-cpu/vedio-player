@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroPlayer — Ultra-Lightweight Media Player</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="theme-obsidian">
+  <div id="app-window" class="app-window">
+    <!-- Custom Borderless Titlebar -->
+    <header id="custom-titlebar" class="custom-titlebar">
+      <div class="titlebar-left">
+        <div class="app-logo">
+          <svg class="cone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 4 20 20 20" stroke="url(#amber-grad)" fill="url(#amber-grad-fill)"/>
+            <line x1="7" y1="13" x2="17" y2="13" stroke="#fff" stroke-width="1.5"/>
+            <line x1="9" y1="8" x2="15" y2="8" stroke="#fff" stroke-width="1.5"/>
+            <defs>
+              <linearGradient id="amber-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffaa00"/>
+                <stop offset="100%" stop-color="#ff6600"/>
+              </linearGradient>
+              <linearGradient id="amber-grad-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="rgba(255, 170, 0, 0.35)"/>
+                <stop offset="100%" stop-color="rgba(255, 102, 0, 0.15)"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="app-name">Aero<span>Player</span></span>
+        </div>
+        <div class="titlebar-actions">
+          <button id="btn-open-file" class="titlebar-text-link" title="Open Media File (Ctrl+O)">Open File</button>
+          <button id="btn-open-folder" class="titlebar-text-link" title="Open Entire Series/Folder (Ctrl+Shift+O)">Open Folder</button>
+        </div>
+        <input type="file" id="input-open-file-direct" accept="video/*,audio/*,.mp4,.mkv,.avi,.webm,.mov,.flv,.wmv,.m4v,.ts,.mp3,.flac,.wav" style="display:none;">
+        <input type="file" id="input-open-folder" webkitdirectory directory multiple style="display:none;">
+        <div class="titlebar-divider"></div>
+        <div id="titlebar-media-pill" class="titlebar-media-title" title="Current track / click to toggle playlist">
+          <svg class="media-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span id="titlebar-filename" class="media-title-text">Ready — Open file or folder to play series</span>
+          <button id="btn-clear-media" class="media-pill-clear" title="Unload & reset media">✕</button>
+        </div>
+      </div>
+
+      <div class="titlebar-center">
+        <!-- Clean, uncluttered titlebar center -->
+      </div>
+
+      <div class="titlebar-right">
+        <button id="btn-toggle-playlist" class="titlebar-btn" title="Toggle Playlist Drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <button id="btn-open-settings" class="titlebar-btn" title="Settings & Shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <!-- Online Update Indicator Button (Top-Right) -->
+        <button id="btn-update-available" class="btn-update-available" style="display:none;" title="A new version of AeroPlayer is available! Click to update.">
+          <span class="update-pulse-ring"></span>
+          <svg class="update-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="update-btn-text" class="update-btn-text">Update available</span>
+        </button>
+        <div class="window-controls">
+          <button id="btn-win-min" class="win-btn win-min" title="Minimize / Mini-Player (Ctrl+M)"><span></span></button>
+          <button id="btn-win-max" class="win-btn win-max" title="Maximize / Fullscreen (F)"><span></span></button>
+          <button id="btn-win-close" class="win-btn win-close" title="Close / Unload Media (Ctrl+W)"><span></span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Viewport Area -->
+    <main id="player-viewport" class="player-viewport">
+      <!-- Zero-Load Native MPV Video Viewport Layer -->
+      <div id="video-viewport" class="video-viewport"></div>
+
+      <!-- Video Transformation wrapper for Aspect Ratio & Rotation -->
+      <div id="video-render-stage" class="video-render-stage">
+        <!-- Canvas for Snapshot capture & auxiliary renders -->
+        <canvas id="hidden-snapshot-canvas" style="display:none;"></canvas>
+      </div>
+
+      <!-- Subtitle Render Overlay (Supports both Text and Blu-ray PGS Bitmaps) -->
+      <div id="subtitle-display-layer" class="subtitle-display-layer sub-size-medium" aria-live="polite">
+        <div id="subtitle-text-container" class="subtitle-text-container"></div>
+        <img id="subtitle-bitmap-img" class="subtitle-bitmap-img" style="display:none;" alt="subtitle" />
+      </div>
+
+      <!-- Buffering & Stream Activity Indicator -->
+      <div id="buffering-spinner" class="buffering-spinner" style="display:none;">
+        <div class="spinner-ring"></div>
+        <span class="buffering-text">Buffering...</span>
+      </div>
+
+      <!-- Adaptive Audio Mode View (for MP3, FLAC, WAV, etc.) -->
+      <div id="audio-mode-overlay" class="audio-mode-overlay" style="display:none;">
+        <div class="audio-disc-container">
+          <div class="vinyl-disc">
+            <div id="audio-album-art" class="album-art-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 0 0 20"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="audio-metadata">
+          <h2 id="audio-title">Lossless Audio Track</h2>
+          <p id="audio-artist">Studio Master Recording • 96kHz / 24-bit FLAC</p>
+          <div class="visualizer-wrapper">
+            <canvas id="audio-visualizer-canvas" width="600" height="100"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered On-Screen Display (OSD) HUD Badge -->
+      <div id="osd-hud" class="osd-hud" aria-hidden="true">
+        <div class="osd-icon" id="osd-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </div>
+        <div class="osd-content">
+          <div class="osd-label" id="osd-label">Volume: 100%</div>
+          <div class="osd-bar-track">
+            <div class="osd-bar-fill" id="osd-bar-fill" style="width: 50%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera Flash Overlay for Snapshot -->
+      <div id="snapshot-flash" class="snapshot-flash"></div>
+
+      <!-- Resume Playback Toast -->
+      <div id="resume-toast" class="resume-toast">
+        <div class="resume-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="resume-text">
+          <span>Resume playback from <strong id="resume-timestamp">00:00</strong>?</span>
+        </div>
+        <div class="resume-actions">
+          <button id="btn-resume-yes" class="btn-toast-primary">Resume</button>
+          <button id="btn-resume-no" class="btn-toast-secondary">Start Over</button>
+        </div>
+      </div>
+
+      <!-- Drop Zone Overlay (when dragging files over the player) -->
+      <div id="drop-zone-overlay" class="drop-zone-overlay">
+        <div class="drop-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <h3>Drop Media File or Subtitles Here</h3>
+          <p>Plays instantly • Supports all 70+ video, audio, playlist, and subtitle formats</p>
+        </div>
+      </div>
+
+      <!-- Floating Glassmorphic Control Bar -->
+      <div id="floating-controls" class="floating-controls">
+        <!-- Timeline Progress Bar Container -->
+        <div class="timeline-container" id="timeline-container">
+          <!-- Hover Thumbnail Preview Tooltip -->
+          <div id="timeline-hover-preview" class="timeline-hover-preview">
+            <div class="preview-thumbnail-box">
+              <canvas id="preview-thumbnail-canvas" width="160" height="90"></canvas>
+            </div>
+            <span id="preview-hover-time" class="preview-hover-time">00:00</span>
+          </div>
+
+          <div class="timeline-track" id="timeline-track">
+            <div class="timeline-buffered" id="timeline-buffered"></div>
+            <div class="timeline-progress" id="timeline-progress"></div>
+            <div class="timeline-scrubber" id="timeline-scrubber"></div>
+          </div>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="controls-row">
+          <!-- Left Controls (Playback & Stepping) -->
+          <div class="controls-left">
+            <button id="btn-play-pause" class="ctrl-btn main-play-btn" title="Play / Pause (Space)">
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button id="btn-prev-track" class="ctrl-btn" title="Previous File (P)">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <button id="btn-seek-backward" class="ctrl-btn" title="Seek -5s (Left Arrow)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+            </button>
+            <button id="btn-seek-forward" class="ctrl-btn" title="Seek +5s (Right Arrow)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+            </button>
+            <button id="btn-next-track" class="ctrl-btn" title="Next File (N)">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+
+            <!-- Time Display -->
+            <div class="time-display">
+              <span id="time-current">00:00</span>
+              <span class="time-sep">/</span>
+              <span id="time-duration">00:00</span>
+            </div>
+          </div>
+
+          <!-- Center Controls (Quick Toggles) -->
+          <div class="controls-center">
+            <!-- Anime & Cinema HD Clarity Mode Button -->
+            <button id="btn-clarity-mode" class="ctrl-btn badge-toggle" title="Anime & Cinema HD Clarity / Crisp Enhancer (C)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>HD Clarity</span>
+            </button>
+
+            <!-- Voice Boost / Dialogue Clarity Button -->
+            <button id="btn-night-mode" class="ctrl-btn badge-toggle" title="Voice Boost / Dialogue Clarity (D)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <span>Voice Boost</span>
+            </button>
+
+            <!-- Aspect Ratio Button -->
+            <button id="btn-aspect-ratio" class="ctrl-btn badge-toggle" title="Aspect Ratio (A)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="7 15 12 10 17 15"/></svg>
+              <span id="badge-aspect-ratio">Original</span>
+            </button>
+
+            <!-- Rotate 90° Button -->
+            <button id="btn-rotate-video" class="ctrl-btn" title="Rotate 90° Clockwise (R)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-1.19"/></svg>
+            </button>
+
+            <!-- Snapshot / Screenshot Button -->
+            <button id="btn-snapshot" class="ctrl-btn" title="Take Full-Res Snapshot (S)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+
+          <!-- Right Controls (Volume, Audio/Subtitle, Speed, Fullscreen) -->
+          <div class="controls-right">
+            <!-- Audio Track Selector Popover Button -->
+            <div class="menu-popover-anchor">
+              <button id="btn-audio-tracks" class="ctrl-btn" title="Audio Tracks & Sync (Shift+J / K)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </button>
+              <div id="popover-audio-menu" class="glass-popover" style="display:none;">
+                <div class="popover-header">
+                  <span>Audio Tracks</span>
+                  <span class="popover-hint">Sync: Shift+J / K</span>
+                </div>
+                <div id="audio-tracks-list" class="popover-item-list"></div>
+                <div class="popover-divider"></div>
+                <div class="popover-slider-row">
+                  <label>Audio Sync Delay</label>
+                  <div class="slider-with-val">
+                    <input type="range" id="slider-audio-delay" min="-1000" max="1000" step="50" value="0">
+                    <span id="val-audio-delay">0 ms</span>
+                  </div>
+                  <div class="popover-presets-row">
+                    <button class="btn-sync-preset active" data-delay="0" title="Reset to auto/default sync">Auto (0ms)</button>
+                    <button class="btn-sync-preset" data-delay="-250" title="-250ms delay">-250ms</button>
+                    <button class="btn-sync-preset" data-delay="250" title="+250ms delay">+250ms</button>
+                    <button class="btn-sync-preset" data-delay="500" title="+500ms delay">+500ms</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtitle Selector Popover Button -->
+            <div class="menu-popover-anchor">
+              <button id="btn-subtitle-tracks" class="ctrl-btn" title="Subtitles (G / H / V)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg>
+              </button>
+              <div id="popover-subtitle-menu" class="glass-popover" style="display:none;">
+                <div class="popover-header">
+                  <span>Subtitle Tracks</span>
+                  <span class="popover-hint">Sync: G / H</span>
+                </div>
+                <div id="subtitle-tracks-list" class="popover-item-list"></div>
+                <div class="popover-divider"></div>
+                <div class="popover-row-btn">
+                  <label class="custom-file-upload">
+                    <input type="file" id="input-load-subtitle" accept=".srt,.vtt,.ass,.ssa,.sub">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Load External Subtitle (.srt / .ass)
+                  </label>
+                </div>
+                <div class="popover-toggle-row">
+                  <span>Force Plain Text (Override ASS)</span>
+                  <input type="checkbox" id="chk-force-plain-subs">
+                </div>
+                <div class="popover-slider-row">
+                  <label>Subtitle Sync Delay</label>
+                  <div class="slider-with-val">
+                    <input type="range" id="slider-sub-delay" min="-1000" max="1000" step="50" value="0">
+                    <span id="val-sub-delay">0 ms</span>
+                  </div>
+                </div>
+                <div class="popover-size-picker">
+                  <label>Subtitle Size</label>
+                  <div class="size-btn-group">
+                    <button class="btn-sub-size" data-size="small">S</button>
+                    <button class="btn-sub-size active" data-size="medium">M</button>
+                    <button class="btn-sub-size" data-size="large">L</button>
+                    <button class="btn-sub-size" data-size="xlarge">XL</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Playback Speed Popover Button -->
+            <div class="menu-popover-anchor">
+              <button id="btn-speed-picker" class="ctrl-btn badge-toggle" title="Playback Speed ([ / ])">
+                <span id="badge-speed-val">1.0x</span>
+              </button>
+              <div id="popover-speed-menu" class="glass-popover" style="display:none;">
+                <div class="popover-header">
+                  <span>Playback Speed</span>
+                  <span class="popover-hint">[ / ]</span>
+                </div>
+                <div class="speed-presets-grid">
+                  <button class="btn-speed-preset" data-speed="0.5">0.5x</button>
+                  <button class="btn-speed-preset" data-speed="0.75">0.75x</button>
+                  <button class="btn-speed-preset active" data-speed="1.0">1.0x</button>
+                  <button class="btn-speed-preset" data-speed="1.25">1.25x</button>
+                  <button class="btn-speed-preset" data-speed="1.5">1.5x</button>
+                  <button class="btn-speed-preset" data-speed="2.0">2.0x</button>
+                </div>
+                <div class="popover-slider-row">
+                  <label>Granular Speed (0.25x – 4.0x)</label>
+                  <div class="slider-with-val">
+                    <input type="range" id="slider-speed-fine" min="0.25" max="4.0" step="0.05" value="1.0">
+                    <span id="val-speed-fine">1.00x</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Volume Container with 200% Boost -->
+            <div class="volume-container">
+              <button id="btn-mute" class="ctrl-btn" title="Mute / Unmute (M)">
+                <svg id="icon-vol-high" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <svg id="icon-vol-boost" viewBox="0 0 24 24" fill="none" stroke="#ffaa00" stroke-width="2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(255,170,0,0.3)"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M22 2l-2 20" stroke="#ff4444" stroke-width="2"/></svg>
+                <svg id="icon-vol-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+              <div class="volume-slider-box">
+                <input type="range" id="slider-volume" min="0" max="200" value="100" title="Volume (Up to 200% Boost)">
+                <div class="volume-fill-bar" id="volume-fill-bar"></div>
+              </div>
+              <span id="volume-text-badge" class="volume-text-badge">100%</span>
+            </div>
+
+            <!-- Fullscreen Button -->
+            <button id="btn-fullscreen" class="ctrl-btn" title="Toggle Fullscreen (F)">
+              <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              <svg id="icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Slide-Out Playlist Drawer (Right Side) -->
+    <aside id="playlist-drawer" class="playlist-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="3" cy="18" r="1.5"/></svg>
+          <h3>Playlist</h3>
+          <span id="playlist-count-badge" class="count-badge">3 items</span>
+        </div>
+        <button id="btn-close-playlist" class="btn-icon-close" title="Close Playlist">✕</button>
+      </div>
+
+      <!-- Playlist Search Filter -->
+      <div class="drawer-search-box">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="playlist-search-input" placeholder="Filter files...">
+      </div>
+
+
+      <!-- Playlist Items List -->
+      <div id="playlist-items" class="playlist-items-list"></div>
+
+      <!-- Drawer Bottom Actions (Add, M3U Import/Export) -->
+      <div class="drawer-footer">
+        <div class="drawer-add-row">
+          <label class="btn-drawer-action">
+            <input type="file" id="input-add-media-files" multiple accept="video/*,audio/*,.mkv,.avi,.wmv,.flv,.mp4,.webm,.mov,.ts,.m2ts,.mp3,.flac,.wav,.aac,.ogg,.opus,.m3u,.m3u8,.pls">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Files
+          </label>
+          <label class="btn-drawer-action btn-folder-action">
+            <input type="file" id="input-add-folder" webkitdirectory directory multiple>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Add Folder
+          </label>
+        </div>
+        <div class="drawer-actions-split">
+          <button id="btn-export-m3u" class="btn-drawer-subtle" title="Export as M3U Playlist">Export M3U</button>
+          <button id="btn-clear-playlist" class="btn-drawer-subtle btn-danger-subtle" title="Clear Playlist">Clear</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Custom Right-Click Context Menu -->
+    <div id="custom-context-menu" class="custom-context-menu" style="display:none;">
+      <div class="ctx-item" id="ctx-play-pause">
+        <span>Play / Pause</span> <kbd>Space</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-fullscreen">
+        <span>Fullscreen</span> <kbd>F</kbd>
+      </div>
+      <div class="ctx-separator"></div>
+      <div class="ctx-item" id="ctx-clarity-mode">
+        <span>HD Anime / Cinema Clarity</span> <kbd>C</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-night-mode">
+        <span>Voice Boost (Dialogue Clarity)</span> <kbd>D</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-snapshot">
+        <span>Take Snapshot</span> <kbd>S</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-rotate">
+        <span>Rotate 90°</span> <kbd>R</kbd>
+      </div>
+      <div class="ctx-separator"></div>
+      <div class="ctx-item" id="ctx-aspect-ratio">
+        <span>Cycle Aspect Ratio</span> <kbd>A</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-subtitles">
+        <span>Toggle Subtitles</span> <kbd>V</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-audio-stream">
+        <span>Switch Audio Track</span> <kbd>B</kbd>
+      </div>
+      <div class="ctx-item" id="ctx-settings">
+        <span>Preferences & Shortcuts</span> <kbd>Ctrl+P</kbd>
+      </div>
+    </div>
+
+
+    <!-- Modal: Settings & Keyboard Shortcuts -->
+    <div id="modal-settings" class="modal-backdrop" style="display:none;">
+      <div class="modal-card modal-large">
+        <div class="modal-header">
+          <h3>AeroPlayer Settings & Keyboard Shortcuts</h3>
+          <button class="modal-close-btn" id="btn-close-modal-settings">✕</button>
+        </div>
+        <div class="modal-body settings-body-grid">
+          <div class="settings-col">
+            <h4>Playback & Audio</h4>
+            <div class="settings-item">
+              <div>
+                <strong>Volume Soft Limiter (200% Boost)</strong>
+                <p>Protects audio hardware from distortion at high volume</p>
+              </div>
+              <input type="checkbox" id="setting-soft-limiter" checked>
+            </div>
+            <div class="settings-item">
+              <div>
+                <strong>Auto-Resume History</strong>
+                <p>Offer resume prompt on previously opened videos</p>
+              </div>
+              <input type="checkbox" id="setting-auto-resume" checked>
+            </div>
+            <div class="settings-item">
+              <div>
+                <strong>Continuous Folder Playback</strong>
+                <p>Automatically queue next file in directory</p>
+              </div>
+              <input type="checkbox" id="setting-folder-advance" checked>
+            </div>
+            <div class="settings-item">
+              <div>
+                <strong>Pitch-Corrected Audio</strong>
+                <p>Preserve voice pitch when changing speed</p>
+              </div>
+              <input type="checkbox" id="setting-pitch-correction" checked>
+            </div>
+          </div>
+
+          <div class="settings-col">
+            <h4>Keyboard Shortcuts Reference</h4>
+            <div class="shortcuts-table">
+              <div class="shortcut-row"><span>Play / Pause</span> <kbd>Space</kbd></div>
+              <div class="shortcut-row"><span>Fullscreen Toggle</span> <kbd>F</kbd></div>
+              <div class="shortcut-row"><span>Seek Backward 5s</span> <kbd>←</kbd></div>
+              <div class="shortcut-row"><span>Seek Forward 5s</span> <kbd>→</kbd></div>
+              <div class="shortcut-row"><span>Seek ±10s</span> <kbd>Shift + ← / →</kbd></div>
+              <div class="shortcut-row"><span>Seek ±60s</span> <kbd>Ctrl + ← / →</kbd></div>
+              <div class="shortcut-row"><span>Volume Up / Down</span> <kbd>↑ / ↓</kbd></div>
+              <div class="shortcut-row"><span>Mute Toggle</span> <kbd>M</kbd></div>
+              <div class="shortcut-row"><span>Speed Slower / Faster</span> <kbd>[ / ]</kbd></div>
+              <div class="shortcut-row"><span>Cycle Audio Tracks</span> <kbd>B</kbd></div>
+              <div class="shortcut-row"><span>Cycle Subtitle Tracks</span> <kbd>V</kbd></div>
+              <div class="shortcut-row"><span>Audio Sync Adjust</span> <kbd>Shift + J / K</kbd></div>
+              <div class="shortcut-row"><span>Subtitle Sync Adjust</span> <kbd>G / H</kbd></div>
+              <div class="shortcut-row"><span>Voice Boost (Dialogue Clarity)</span> <kbd>D</kbd></div>
+              <div class="shortcut-row"><span>HD Clarity Boost</span> <kbd>C</kbd></div>
+              <div class="shortcut-row"><span>Frame Step Forward</span> <kbd>E</kbd></div>
+              <div class="shortcut-row"><span>Cycle Aspect Ratio</span> <kbd>A</kbd></div>
+              <div class="shortcut-row"><span>Rotate 90° Clockwise</span> <kbd>R</kbd></div>
+              <div class="shortcut-row"><span>Take Snapshot</span> <kbd>S</kbd></div>
+              <div class="shortcut-row"><span>Next Track</span> <kbd>N</kbd></div>
+              <div class="shortcut-row"><span>Mini Player</span> <kbd>Ctrl + M</kbd></div>
+              <div class="shortcut-row"><span>Close / Reset Media</span> <kbd>Ctrl + W</kbd></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="btn-toast-secondary" id="btn-check-updates-manual" title="Check GitHub for newer versions">Check for Updates</button>
+          <button class="btn-toast-primary" id="btn-save-settings">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Update Modal -->
+  <div id="update-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card update-modal-card">
+      <div class="modal-header">
+        <div class="update-modal-title-group">
+          <div class="update-modal-badge">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="modal-title">AeroPlayer Update</h3>
+            <span id="update-modal-version-sub" class="update-modal-version-sub"></span>
+          </div>
+        </div>
+        <button id="btn-close-update-modal" class="modal-close-btn" title="Close">✕</button>
+      </div>
+      <div class="modal-body update-modal-body">
+        <div class="update-version-badge-container">
+          <span class="update-ver-tag ver-current">Current: <b id="update-badge-current"></b></span>
+          <span class="update-ver-arrow">→</span>
+          <span class="update-ver-tag ver-latest">New: <b id="update-badge-latest"></b></span>
+        </div>
+        <div class="update-changelog-card">
+          <div class="update-changelog-header">Release Information & Changelog:</div>
+          <div id="update-changelog-content" class="update-changelog-content"></div>
+        </div>
+        <div id="update-bg-banner" class="update-bg-banner">
+          <div class="update-bg-banner-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#22c55e" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </div>
+          <div class="update-bg-banner-text">
+            <strong>Safe to close this window anytime</strong>
+            <span>Updates download & apply seamlessly in the background. You can safely close this dialog anytime and enjoy your movie without interruption.</span>
+          </div>
+        </div>
+        <div id="update-progress-block" class="update-progress-block" style="display:none;">
+          <div class="update-progress-info">
+            <span id="update-progress-label">Downloading update...</span>
+            <span id="update-progress-percent">0%</span>
+          </div>
+          <div class="update-progress-bar-track">
+            <div id="update-progress-bar-fill" class="update-progress-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="update-support-card">
+          <div class="update-support-header">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffaa00" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>If you're facing a problem, feel free to contact the developer:</span>
+          </div>
+          <div class="update-support-contacts">
+            <span class="support-contact-item"><b>Phone:</b> <span class="support-contact-val">03228081409</span></span>
+            <span class="support-contact-sep">•</span>
+            <span class="support-contact-item"><b>Email:</b> <span class="support-contact-val">hamza.zafar4022211@gmail.com</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer update-modal-footer">
+        <button id="btn-update-dismiss" class="btn-toast-secondary">Later</button>
+        <button id="btn-update-execute" class="btn-update-action">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="btn-update-execute-text">Update Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
